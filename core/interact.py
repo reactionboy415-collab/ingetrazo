@@ -25,7 +25,13 @@ def action_of(group) -> str | None:
 def roots(scene) -> list:
     """Where paths start: the parts of the open group, or the objects."""
     ctx = getattr(scene, "edit_group", None)
-    return list((ctx.children if ctx is not None else scene.groups) or ())
+    if ctx is not None:
+        return list(ctx.children or ())
+    return (list(scene.groups or ())
+            + list(getattr(scene, "image_planes", None) or ())
+            + list(getattr(scene, "dimensions", None) or ())
+            + list(getattr(scene, "text_labels", None) or ())
+            + list(getattr(scene, "guides", None) or ()))
 
 
 def path_to(scene, piece, top=None) -> list | None:
